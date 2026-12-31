@@ -1,0 +1,58 @@
+@font-face { font-family: "Mona Sans"; src: url("./generated/mona.woff2") format("woff2"); font-weight: 400 850; font-stretch: 100% 112%; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("./generated/mono.woff2") format("woff2"); font-weight: 500 700; font-display: swap; }
+/* stand-ins as wide as the real font, so nothing moves when it arrives */
+@font-face { font-family: "Mona Stand-in"; src: local("Arial"), local("Roboto"); font-weight: 200 600; size-adjust: 104.7%; }
+@font-face { font-family: "Mona Stand-in"; src: local("Arial Bold"), local("Roboto Bold"); font-weight: 650 780; size-adjust: 101.7%; }
+@font-face { font-family: "Mona Stand-in"; src: local("Arial Bold"), local("Roboto Bold"); font-weight: 790 900; size-adjust: 107.8%; }
+:root {
+  color-scheme: dark;
+  --ink: #0a0c11; --panel: #10141d; --raised: #171d29; --line: #1e2635; --line-2: #2c374b;
+  --text: #e8eef8; --soft: #98a6bd; --faint: #75839c;
+  --accent: #6ea0ea; --accent-hi: #8db6f5; --on-accent: #06101f;
+  --basic: #9fb0cc; --easy: #37c6a4; --medium: #f1b53d; --hard: #f4687c; --ok: #3ecf8e;
+  --sans: "Mona Sans", "Mona Stand-in", "Segoe UI", system-ui, sans-serif; --mono: "JetBrains Mono", Consolas, monospace;
+  --out: cubic-bezier(0.16, 1, 0.3, 1); --over: cubic-bezier(0.3, 1.45, 0.5, 1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+html { background: var(--ink); -webkit-text-size-adjust: 100%; }
+body { font: 450 1rem/1.55 var(--sans); color: var(--text); -webkit-font-smoothing: antialiased; }
+button, input, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; text-align: inherit; }
+button:disabled { cursor: default; }
+a { color: inherit; }
+ul, ol { list-style: none; }
+:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 3px; }
+::selection { background: var(--accent); color: var(--on-accent); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* logo: the bracket draws itself, then the finalist lights up */
+.logo { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--text); text-decoration: none; }
+.logo svg { width: 2.1rem; height: 2.1rem; fill: none; stroke: currentColor; stroke-width: 4.6; stroke-linecap: round; overflow: visible; }
+.logo path { stroke-dasharray: 1; animation: logo-draw 0.9s var(--out) backwards; }
+.logo .logo-arm { animation-delay: 0.25s; animation-duration: 0.5s; }
+.logo circle { stroke: none; transform-box: fill-box; transform-origin: center; animation: logo-pop 0.5s 0.45s var(--over) backwards; }
+.logo-node { fill: currentColor; } .logo-lit { fill: var(--accent); }
+.logo .logo-lit { animation-delay: 0.6s; }
+.logo-word { font-weight: 800; font-stretch: 112%; font-size: 1.22rem; letter-spacing: -0.02em; }
+a:hover > .logo path, .logo.busy path { animation: logo-draw 0.9s var(--out); }
+a:hover > .logo .logo-lit { animation: logo-pop 0.5s 0.5s var(--over) backwards; }
+.logo.busy path, .logo.busy circle { animation-iteration-count: infinite; animation-duration: 1.5s; animation-direction: alternate; }
+@keyframes logo-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes logo-pop { from { transform: scale(0); } }
+
+/* buttons: the label's key cap goes down when pressed */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-height: 46px; padding: 0 1.25rem; border-radius: 10px; font-weight: 700; text-decoration: none; white-space: nowrap;
+  background: var(--raised); box-shadow: 0 4px 0 #0d121b; transition: transform 0.12s, box-shadow 0.12s, background 0.2s; }
+.btn:hover:not(:disabled) { background: #202a3b; }
+.btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 #0d121b; }
+.btn.main { background: var(--accent); color: var(--on-accent); box-shadow: 0 4px 0 #3867ae; }
+.btn.main:hover:not(:disabled) { background: var(--accent-hi); }
+.btn.main:active:not(:disabled) { box-shadow: 0 0 0 #3867ae; }
+.btn:disabled { opacity: 0.55; }
+.btn .go { transition: transform 0.25s var(--out); } .btn:hover .go { transform: translateX(4px); }
+.lang-logo { display: block; flex: none; }
+.diff { font-weight: 700; font-size: 0.92rem; } .diff.basic { color: var(--basic); } .diff.easy { color: var(--easy); } .diff.medium { color: var(--medium); } .diff.hard { color: var(--hard); }
+.d0 { --d: var(--basic); } .d1 { --d: var(--easy); } .d2 { --d: var(--medium); } .d3 { --d: var(--hard); }
+.wait { min-height: 70vh; display: grid; place-content: center; justify-items: center; gap: 1.2rem; color: var(--soft); } .wait .logo svg { width: 5rem; height: 5rem; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; animation-delay: 0s !important; scroll-behavior: auto !important; } }

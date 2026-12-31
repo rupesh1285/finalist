@@ -1,5 +1,6 @@
 // Builds src/generated/icons.css and icons.woff2 with only the Remix Icons the app uses.
-// The full font is 140 KB. Runs before "dev" and "build"; rerun it after adding an icon.
+// The full font is 140 KB. Also cuts the two text fonts down to Latin and the weights in use.
+// Runs before "dev" and "build"; rerun it after adding an icon.
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import subsetFont from 'subset-font';
@@ -44,4 +45,16 @@ ${used.map((name) => `.${name}::before { content: "\\${codepoints.get(name)}"; }
 await mkdir(out, { recursive: true });
 await writeFile(new URL('icons.woff2', out), font);
 await writeFile(new URL('icons.css', out), css);
+
+const latin = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('') + '\u00a0©·×–—‘’“”…−→←↑↓≤≥≠√²³ₙéèüöñç';
+// The weights and widths kept here must cover the ones in the style sheets (see @font-face in base.css)
+for (const [file, from, variationAxes] of [
+  ['mona', 'mona-sans/files/mona-sans-latin-wdth-normal', { wght: { min: 400, max: 850 }, wdth: { min: 100, max: 112 } }],
+  ['mono', 'jetbrains-mono/files/jetbrains-mono-latin-wght-normal', { wght: { min: 500, max: 700 } }],
+]) {
+  const full = await readFile(new URL(`node_modules/@fontsource-variable/${from}.woff2`, root));
+  const cut = await subsetFont(full, latin, { targetFormat: 'woff2', variationAxes });
+  await writeFile(new URL(`${file}.woff2`, out), cut);
+  console.log(`${file}: ${(full.length / 1024).toFixed(0)} KB -> ${(cut.length / 1024).toFixed(0)} KB`);
+}
 console.log(`${used.length} icons, ${(font.length / 1024).toFixed(1)} KB -> ${fileURLToPath(out)}`);

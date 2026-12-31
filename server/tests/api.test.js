@@ -15,6 +15,7 @@ jest.mock('../models/User', () => ({
 }));
 jest.mock('../models/Problem', () => ({
     exists: jest.fn(),
+    findOne: jest.fn(),
 }));
 const User = require('../models/User');
 const Problem = require('../models/Problem');
@@ -172,6 +173,22 @@ describe('input validation on user data routes', () => {
         process.env.ADMIN_EMAILS = knownUser.email;
         const res = await signedIn(request(app).delete(`/api/problems/${validId}`));
         expect(res.status).toBe(403);
+    });
+});
+
+describe('GET /api/problems/:slug', () => {
+    test.each([
+        ['two-sum', 'Two Sum'],
+        ['implement-trie-prefix-tree', 'Implement Trie (Prefix Tree)'],
+        ['two-sum-ii-input-array-is-sorted', 'Two Sum II - Input Array Is Sorted'],
+        ['n-queens', 'N-Queens'],
+    ])('%s finds "%s" and nothing longer', async (slug, title) => {
+        Problem.findOne.mockResolvedValueOnce({ title });
+        const res = await request(app).get(`/api/problems/${slug}`);
+        const pattern = Problem.findOne.mock.lastCall[0].title.$regex;
+        expect(res.status).toBe(200);
+        expect(title).toMatch(pattern);
+        expect(`${title} Two`).not.toMatch(pattern);
     });
 });
 

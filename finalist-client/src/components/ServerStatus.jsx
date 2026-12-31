@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import './ServerStatus.css';
 
 const SHOW_AFTER = 3000;
@@ -14,6 +15,7 @@ const MESSAGES = {
 // message explains the wait if it was asleep.
 export default function ServerStatus() {
   const [status, setStatus] = useState('ok');
+  const landing = useLocation().pathname === '/'; // works without the server, so no message there
 
   useEffect(() => {
     const controller = new AbortController();
@@ -44,7 +46,7 @@ export default function ServerStatus() {
 
   return (
     <div role="status">
-      {status !== 'ok' && (
+      {status !== 'ok' && !landing && (
         <div className="server-status">
           {status === 'waking' && <i className="ri-loader-4-line ri-spin" aria-hidden="true"></i>}
           {MESSAGES[status]}

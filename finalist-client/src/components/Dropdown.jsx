@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
-// Single-choice menu. `options` is a list of [value, label] pairs.
-export default function Dropdown({ label, value, options, onChange, small = false }) {
+// Single-choice menu. `options` is a list of [value, label] pairs; `icon` draws a picture for a value.
+export default function Dropdown({ label, value, options, onChange, icon }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
@@ -39,17 +39,17 @@ export default function Dropdown({ label, value, options, onChange, small = fals
   };
 
   return (
-    <div ref={rootRef} className={`v2-select ${open ? 'active' : ''} ${small ? 'small' : ''}`} onKeyDown={handleKeyDown} onBlur={closeOnBlur}>
+    <div ref={rootRef} className={`v2-select ${open ? 'active' : ''}`} onKeyDown={handleKeyDown} onBlur={closeOnBlur}>
       <button ref={triggerRef} type="button" className={`v2-pill ${open ? 'active' : ''}`}
         aria-haspopup="menu" aria-expanded={open} aria-label={`${label}: ${options.find(([v]) => v === value)?.[1] ?? value}`}
         onClick={() => setOpen(!open)}>
-        <span className="v2-pill-text">{options.find(([v]) => v === value)?.[1] ?? value}</span>
-        <i className="ri-arrow-down-s-line v2-pill-icon" aria-hidden="true"></i>
+        {icon?.(value)}<span>{options.find(([v]) => v === value)?.[1] ?? value}</span>
+        <i className="ri-arrow-down-s-line" aria-hidden="true"></i>
       </button>
       <div className="v2-dropdown" role="menu" aria-label={label}>
         {options.map(([v, text]) => (
           <button key={v} type="button" role="menuitemradio" aria-checked={v === value}
-            className={`v2-dropdown-item ${v === value ? 'selected' : ''}`} onClick={() => choose(v)}>{text}</button>
+            className={`v2-dropdown-item ${v === value ? 'selected' : ''}`} onClick={() => choose(v)}>{icon?.(v)}{text}</button>
         ))}
       </div>
     </div>

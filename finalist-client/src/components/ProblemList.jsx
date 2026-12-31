@@ -1,133 +1,32 @@
-import React, { memo, useState, useEffect, useRef, useLayoutEffect } from 'react';
+import { memo } from 'react';
+import { slugOf } from '../utils/problems';
 
-const ProblemRow = memo(({ 
-  problem, index, isSolved, isStarred, isActive, 
-  handleProblemClick, handleToggleSolved, handleToggleStar 
-}) => {
-  const zebraClass = index % 2 === 0 ? 'zebra-odd' : 'zebra-even';
-  const onRowKeyDown = (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      handleProblemClick(problem);
-    }
-  };
-  
+const Row = memo(function Row({ problem, index, solved, starred, onOpen, onSolve, onStar }) {
+  const id = String(problem._id), level = problem.difficulty.toLowerCase();
   return (
-    <div 
-      className={`problem-strip ${zebraClass} ${isActive ? 'active-problem' : ''}`} 
-      data-id={problem._id} 
-      onClick={() => handleProblemClick(problem)}
-      role="button"
-      tabIndex={0}
-      aria-pressed={isActive}
-      aria-label={`${problem.problemNumber}. ${problem.title}`}
-      onKeyDown={onRowKeyDown}
-    >
-      <div className="problem-left">
-        <span className="problem-number">{problem.problemNumber}.</span>
-        <span className="problem-title">{problem.title}</span>
-      </div>
-      <div className="problem-right">
-        <button
-          type="button"
-          className={`${isSolved ? 'ri-checkbox-circle-fill checked' : 'ri-checkbox-blank-circle-line'} checkbox-icon`}
-          style={{ color: isSolved ? '#4ade80' : 'var(--text-muted)' }}
-          onClick={(e) => handleToggleSolved(e, String(problem._id))}
-          aria-pressed={isSolved}
-          aria-label={isSolved ? "Mark as unsolved" : "Mark as solved"}
-        ></button>
-        <span className={`difficulty ${problem.difficulty.toLowerCase()}`}>{problem.difficulty}</span>
-        <button
-          type="button"
-          className={`${isStarred ? 'ri-star-fill active' : 'ri-star-line'} star-icon`}
-          onClick={(e) => handleToggleStar(e, String(problem._id))}
-          aria-pressed={isStarred}
-          aria-label={isStarred ? "Remove from starred" : "Add to starred"}
-        ></button>
-      </div>
-    </div>
+    <li className={`row ${solved ? 'done' : ''}`} style={{ '--i': Math.min(index, 14) }}>
+      <button type="button" className="tick" aria-pressed={solved} aria-label={`${problem.title}: solved`} onClick={(e) => onSolve(e, id)}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="m6 12.5 4 4 8-9" /></svg>
+      </button>
+      <a href={`/problems/${slugOf(problem.title)}`} onClick={(e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); onOpen(problem); }}>
+        <span className="row-no">{problem.problemNumber}</span>
+        <span className="row-title">{problem.title}</span>
+      </a>
+      <span className={`diff ${level}`}>{problem.difficulty}</span>
+      <button type="button" className="star" aria-pressed={starred} aria-label={`${problem.title}: starred`} onClick={(e) => onStar(e, id)}>
+        <i className={starred ? 'ri-star-fill' : 'ri-star-line'} aria-hidden="true" />
+      </button>
+    </li>
   );
-}, (prevProps, nextProps) => {
+}, (a, b) => a.solved === b.solved && a.starred === b.starred && a.problem === b.problem && a.index === b.index && a.onOpen === b.onOpen && a.onSolve === b.onSolve);
+
+export default memo(function ProblemList({ problems, solved, starred, filterKey, onOpen, onSolve, onStar, onReset }) {
+  if (!problems.length) {
+    return <div className="empty"><p>No problem matches these filters.</p><button type="button" className="btn" onClick={onReset}>Clear filters</button></div>;
+  }
   return (
-    prevProps.isActive === nextProps.isActive &&
-    prevProps.isSolved === nextProps.isSolved &&
-    prevProps.isStarred === nextProps.isStarred &&
-    prevProps.problem._id === nextProps.problem._id
-  );
-});
-
-export default memo(function ProblemList({ 
-  filteredProblems, solvedIds, starredIds, activeProblemId, 
-  handleProblemClick, handleToggleSolved, handleToggleStar,
-  filterKey
-}) {
-  // 🌟 THE MAGIC: Only render 25 items to start
-  const [visibleCount, setVisibleCount] = useState(25);
-  const listRef = useRef(null);
-  const scrollTopRef = useRef(0);
-  const lastFilterKeyRef = useRef(filterKey);
-
-  // Reset visible count only when filters (not status toggles) change
-  useEffect(() => {
-    setVisibleCount(25);
-    if (listRef.current) listRef.current.scrollTop = 0;
-    lastFilterKeyRef.current = filterKey;
-  }, [filterKey]);
-
-  // Clamp visible count if the filtered list shrinks
-  useEffect(() => {
-    setVisibleCount(prev => {
-      const nextLen = filteredProblems.length || 0;
-      if (nextLen === 0) return 0;
-      if (prev === 0) return Math.min(25, nextLen);
-      return Math.min(prev, nextLen);
-    });
-  }, [filteredProblems.length]);
-
-  useLayoutEffect(() => {
-    if (!listRef.current) return;
-    if (lastFilterKeyRef.current !== filterKey) return;
-    listRef.current.scrollTop = scrollTopRef.current;
-  }, [solvedIds, starredIds, filterKey]);
-
-  // Handle native scroll to load more items gracefully
-  const handleScroll = () => {
-    if (!listRef.current) return;
-    const { scrollTop, scrollHeight, clientHeight } = listRef.current;
-    scrollTopRef.current = scrollTop;
-    
-    // If the user scrolls within 200px of the bottom, load 25 more
-    if (scrollTop + clientHeight >= scrollHeight - 200) {
-      if (visibleCount < filteredProblems.length) {
-        // Use requestAnimationFrame to prevent scroll blocking
-        requestAnimationFrame(() => {
-          setVisibleCount(prev => Math.min(prev + 25, filteredProblems.length));
-        });
-      }
-    }
-  };
-
-  return (
-    <div 
-      className="problems-panel" 
-      id="problems-panel" 
-      ref={listRef}
-      onScroll={handleScroll}
-      style={{ flex: 1, minHeight: 0, overflowY: 'auto', willChange: 'transform' }}
-    >
-      {filteredProblems.slice(0, visibleCount).map((problem, index) => (
-        <ProblemRow
-          key={problem._id}
-          problem={problem}
-          index={index}
-          isSolved={solvedIds.includes(String(problem._id))}
-          isStarred={starredIds.includes(String(problem._id))}
-          isActive={activeProblemId === String(problem._id)}
-          handleProblemClick={handleProblemClick}
-          handleToggleSolved={handleToggleSolved}
-          handleToggleStar={handleToggleStar}
-        />
-      ))}
-    </div>
+    <ul className="rows" key={filterKey}>
+      {problems.map((p, i) => <Row key={p._id} problem={p} index={i} solved={solved.has(String(p._id))} starred={starred.has(String(p._id))} onOpen={onOpen} onSolve={onSolve} onStar={onStar} />)}
+    </ul>
   );
 });

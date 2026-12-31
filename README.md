@@ -89,7 +89,7 @@ The Java median was 8,164 ms. Starting the compiler from a prebuilt class archiv
 
 | Suite | Count | Covers |
 |---|---|---|
-| Jest | 85 | API validation, code runner, judge problems |
+| Jest | 89 | API validation, code runner, judge problems |
 | Integration, with a real in-memory MongoDB | 14 | progress, submissions, seeding, migrations |
 | Production image checks | 21 | sandbox attacks, judging in all five languages |
 

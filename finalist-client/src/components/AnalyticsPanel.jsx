@@ -1,17 +1,14 @@
-import React from 'react';
-import StreakWidget from './StreakWidget';
+import { memo } from 'react';
 import ActivityHeatmap from './ActivityHeatmap';
+import StreakWidget from './StreakWidget';
 import TopicCluster from './TopicCluster';
 
-export default React.memo(function AnalyticsPanel({ data, onBubbleClick }) {
-  // 🌟 Prevents crashing if the backend data is still loading
-  if (!data) return null;
-
+export default memo(function AnalyticsPanel({ data, tags, onTag }) {
   return (
-    <>
+    <aside className="stats" aria-label="Your activity">
       <StreakWidget data={data} />
       <ActivityHeatmap data={data} />
-      <TopicCluster data={data} onBubbleClick={onBubbleClick} />
-    </>
+      <TopicCluster data={data} tags={tags} onTag={onTag} />
+    </aside>
   );
 });

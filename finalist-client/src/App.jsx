@@ -1,13 +1,12 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import './generated/icons.css';
+import './base.css';
 import Landing from './Landing';
-import Signup from './Signup';
-import Signin from './Signin';
 import ServerStatus from './components/ServerStatus';
-// Loaded with the first page: the style sheets share base rules, so their order must not change
-import './dashboard.css';
 
+const Signup = lazy(() => import('./Signup'));
+const Signin = lazy(() => import('./Signin'));
 // Visitors who are not signed in never download the dashboard or the code editor
 const DashboardNew = lazy(() => import('./pages/Dashboard'));
 const ProblemWorkspace = lazy(() => import('./pages/ProblemWorkspace'));

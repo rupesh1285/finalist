@@ -15,6 +15,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^6.0.2",
+    "@fontsource-variable/mona-sans": "^6.0.2",
     "codemirror": "^5.65.21",
     "dompurify": "^3.5.1",
     "marked": "^16.4.2",

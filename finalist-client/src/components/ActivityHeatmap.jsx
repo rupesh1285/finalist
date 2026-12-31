@@ -1,34 +1,20 @@
-import React, { useMemo } from 'react';
+import { memo } from 'react';
 
-export default React.memo(function ActivityHeatmap({ data }) {
-  
-  // 🌟 PERFORMANCE CUT 2: Cache the 112 heavy DOM nodes
-  const squares = useMemo(() => {
-    return (data?.heatmap || []).map((day, idx) => {
-      const dateObj = new Date(day.date);
-      const dateString = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-      return (
-        <div
-          key={idx}
-          className={`heatmap-square heat-${day.level}`}
-          data-tooltip={day.count === 0 ? `No activity on ${dateString}` : `${day.count} problems solved on ${dateString}`}
-          role="img"
-          aria-label={day.count === 0 ? `No activity on ${dateString}` : `${day.count} problems solved on ${dateString}`}
-        ></div>
-      );
-    });
-  }, [data?.heatmap]);
+const show = (date, opts) => new Date(`${date}T00:00`).toLocaleDateString('en-GB', opts);
 
+export default memo(function ActivityHeatmap({ data }) {
+  const days = data.heatmap || [];
+  // a month name over the first week that starts in it
+  const months = days.flatMap((d, i) => (i % 7 === 0 && (i === 0 || d.date.slice(5, 7) !== days[i - 7].date.slice(5, 7)) ? [{ at: i / 7, name: show(d.date, { month: 'short' }) }] : []))
+    .filter((m, i, all) => !all[i + 1] || all[i + 1].at - m.at > 1);
+  const total = days.reduce((n, d) => n + d.count, 0);
   return (
-    <div className="stat-card" style={{ flexDirection: 'column', padding: '20px', alignItems: 'flex-start', justifyContent: 'flex-start', display: 'flex', overflow: 'visible', flex: 'none' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center', marginBottom: '15px', flexShrink: 0 }}>
-        <span className="section-label" style={{ marginBottom: 0 }}>Activity Log</span>
-        <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Last 16 Weeks</span>
+    <section className="activity">
+      <h2>Last 16 weeks <b>{total} solved</b></h2>
+      <div className="heat" role="img" aria-label={`${total} problems solved in the last 16 weeks`}>
+        {months.map((m) => <span key={m.at} style={{ gridColumn: m.at + 1 }}>{m.name}</span>)}
+        {days.map((d, i) => <i key={d.date} className={`heat-${d.level}`} style={{ gridColumn: Math.floor(i / 7) + 1, gridRow: (i % 7) + 2, '--i': Math.floor(i / 7) }} data-tooltip={`${show(d.date, { day: 'numeric', month: 'short' })}: ${d.count || 'nothing'} solved`} />)}
       </div>
-
-      <div className="heatmap-container" id="activity-heatmap" style={{ width: '100%', height: 'auto' }}>
-        {squares}
-      </div>
-    </div>
+    </section>
   );
 });

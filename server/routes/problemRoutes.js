@@ -60,8 +60,10 @@ router.get("/:id", async (req, res) => {
             // It's a slug! (e.g. "two-sum" -> "Two Sum")
             // Escape regex special characters in each word so the slug cannot inject a pattern
             const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            const regexTitle = idParam.slice(0, 120).split('-').map(escapeRegex).join('\\s*');
-            problem = await Problem.findOne({ title: { $regex: new RegExp(`^${regexTitle}$`, 'i') } });
+            // A "-" can stand for any punctuation: "pow-x-n" means "Pow(x, n)"
+            const gap = '[^a-z0-9]*';
+            const regexTitle = idParam.slice(0, 120).split('-').map(escapeRegex).join(gap);
+            problem = await Problem.findOne({ title: { $regex: new RegExp(`^${gap}${regexTitle}${gap}$`, 'i') } });
         }
 
         if (!problem) {
