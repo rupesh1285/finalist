@@ -21,7 +21,7 @@
   "scripts": {
     "test": "jest --runInBand && npm run test:db",
     "start": "node server/index.js",
-    "test:db": "node --test \"server/tests/db/*.test.js\"",
+    "test:db": "node --test --test-concurrency=1 \"server/tests/db/*.test.js\"",
     "seed": "node server/seed.js",
     "dev:local": "node scripts/dev-local.js"
   },

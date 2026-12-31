@@ -1,6 +1,4 @@
-.auth-floor { position: absolute; inset: 0; background: var(--ink); }
-.auth-floor .floor { mask-image: linear-gradient(90deg, transparent, #000 16%); }
-.auth-run { position: absolute; left: clamp(1.2rem, 3vw, 2.6rem); bottom: clamp(1.2rem, 3vw, 2.6rem); width: min(27rem, calc(100% - 2.4rem)); background: rgb(14 18 26 / 0.93); border-radius: 14px; overflow: hidden; pointer-events: none; }
-.auth-run .code { font-size: 0.8rem; }
-.auth-run p { padding: 0.8rem 1.1rem; background: var(--raised); } .auth-run b { font: 700 1.3rem var(--mono); margin-right: 0.25rem; }
-@media (max-width: 1000px) { .auth-floor { position: relative; height: 34rem; } .auth-floor .floor { height: 60%; } .auth-run { bottom: 1.2rem; } .auth-run .code { font-size: 0.7rem; } .auth-run .code-no { width: 2.2rem; padding-right: 0.7rem; } }
+.auth-floor { position: absolute; inset: 0; background: #101215; } .floor { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 1s; cursor: pointer; touch-action: pan-y; } .floor.ready { opacity: 1; }
+.auth-run { position: absolute; left: clamp(1.1rem, 2.6vw, 2.2rem); bottom: clamp(1.1rem, 2.6vw, 2.2rem); width: min(27rem, calc(100% - 2.2rem)); border: 1px solid var(--line-2); border-radius: var(--R); background: var(--panel); box-shadow: var(--float); overflow: hidden; pointer-events: none; } .auth-run .code { font-size: 0.78rem; }
+.auth-run p { padding: 0.55rem 1rem; border-top: 1px solid var(--line); background: var(--sunk); color: var(--soft); font-size: 0.875rem; } .auth-run b { font: 600 0.95rem var(--mono); color: var(--text); }
+@media (max-width: 960px) { .auth-floor { position: relative; height: 32rem; } .auth-floor .floor { height: 55%; } .auth-run .code { font-size: 0.68rem; } .auth-run .code-no { width: 2.2rem; padding-right: 0.7rem; } }

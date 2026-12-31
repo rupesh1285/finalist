@@ -8,3 +8,7 @@ export const starter = (lang, title) => ({
   'text/x-c++src': `#include <bits/stdc++.h>\nusing namespace std;\n\n/**\n * Problem: ${title}\n */\n\nvoid solve() {\n    // Read with cin, write with cout\n    \n}\n\nint main() {\n    solve();\n    return 0;\n}`,
   'text/x-java': `/**\n * Problem: ${title}\n */\nimport java.util.*;\n\npublic class Solution {\n    public void solve() {\n        Scanner in = new Scanner(System.in);\n        // Read with in.nextInt(), write with System.out.println\n        \n    }\n\n    public static void main(String[] args) {\n        Solution sol = new Solution();\n        sol.solve();\n    }\n}`,
 }[lang]);
+
+const EXT = { javascript: 'js', python: 'py', 'text/x-c++src': 'cpp', 'text/x-java': 'java', 'text/x-csrc': 'c' };
+/** The file name shown on the editor's tab. */
+export const fileOf = (lang, title) => (lang === 'text/x-java' ? 'Solution.java' : `${title.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/(^_|_$)/g, '')}.${EXT[lang]}`);

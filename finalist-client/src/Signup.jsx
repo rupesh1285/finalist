@@ -22,9 +22,9 @@ export default function Signup() {
 
   return (
     <AuthShell title="Create your account" lead="Your code, progress and streak are saved to it."
-      other={{ ask: 'Have an account?', to: '/signin', text: 'Sign in' }}
+      other={{ ask: 'Already have an account?', to: '/signin', text: 'Sign in' }}
       onSubmit={submit} busy={busy} busyText="Creating it" error={error} action="Create account"
-      scene={<div className="auth-stage"><h2>This is running, not a video.</h2><Stage slim /></div>}>
+      scene={<div className="auth-stage"><Stage slim /></div>}>
       <div className="field-row">
         <Field label="First name" autoComplete="given-name" {...bind('first')} />
         <Field label="Last name" autoComplete="family-name" {...bind('last')} />

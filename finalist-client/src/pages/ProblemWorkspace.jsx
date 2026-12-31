@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import AiTutor from '../components/AiTutor';
 import CodeEditor from '../components/CodeEditor';
+import Explorer from '../components/Explorer';
 import Logo from '../components/Logo';
 import Navbar from '../components/Navbar';
 import Splitter from '../components/Splitter';
@@ -17,7 +18,8 @@ import '../workspace.css';
 
 const API = import.meta.env.VITE_API_URL;
 const headers = () => ({ Authorization: `Bearer ${localStorage.getItem('token')}`, 'Timezone-Offset': String(new Date().getTimezoneOffset()) });
-const LAYOUT = 'finalist_layout_left', LEFT = 42;
+const LAYOUT = 'finalist_layout_left', LEFT = 40;
+const VIEWS = [['problem', 'Problem', 'ri-file-text-line'], ['tutor', 'AI tutor', 'ri-robot-2-line'], ['list', 'All problems', 'ri-list-check']];
 
 const cachedProblem = (slug) => { try { return JSON.parse(sessionStorage.getItem(`problem_${slug}`)); } catch { return null; } };
 
@@ -51,10 +53,11 @@ function Workspace({ slug, profile }) {
   const [problem, setProblem] = useState(() => cachedProblem(slug)), [missing, setMissing] = useState(false);
   const [judge, setJudge] = useState(null); // input format, samples and limits, for problems that can be submitted
   const [left, setLeft] = useState(() => parseFloat(sessionStorage.getItem(LAYOUT) ?? LEFT));
-  const narrow = useMediaQuery('(max-width: 900px)'), [view, setView] = useState('problem'), [side, setSide] = useState('problem');
+  const narrow = useMediaQuery('(max-width: 900px)'), [view, setView] = useState('problem'), [side, setSide] = useState('problem'), [statusSlot, setStatusSlot] = useState(null);
   const id = problem && String(problem._id), solved = useSharedIds('finalist_solved').includes(id), starred = useSharedIds('finalist_starred').includes(id);
 
   useEffect(() => sessionStorage.setItem(LAYOUT, left), [left]);
+  useEffect(() => { if (id) localStorage.setItem('finalist_last_problem', id); }, [id]); // "Continue" on the main page
   useEffect(() => {
     fetch(`${API}/api/problems/${slug}`).then((res) => (res.ok ? res.json() : null)).then((data) => {
       if (!data?.title) { setMissing(true); return; }
@@ -107,41 +110,45 @@ function Workspace({ slug, profile }) {
       </main>
     );
   }
-  const shown = narrow ? view : side, tabs = [['problem', 'Problem'], ['tutor', 'AI tutor'], ...(narrow ? [['code', 'Code']] : [])];
-  const closedLeft = !narrow && left === 0, closedRight = !narrow && left === 100;
+  const shown = narrow ? view : side, closedLeft = !narrow && left === 0, closedRight = !narrow && left === 100;
+  const pickSide = (name) => { if (!closedLeft && side === name) setLeft(0); else { setSide(name); if (closedLeft) setLeft(LEFT); } };
+  const views = narrow ? [VIEWS[0], ['code', 'Code', 'ri-code-s-slash-line'], ...VIEWS.slice(1)] : VIEWS;
   return (
     <div className="app ws">
       <Navbar userProfile={profile} className="slim">
         <nav className="steps" aria-label="Problems">
+          <Link to="/problems">Problems</Link><i className="ri-arrow-right-s-line" aria-hidden="true" /><span>{problem.problemNumber}. {problem.title}</span>
           <button type="button" className="tool" disabled={!prev} onClick={() => open(prev)} aria-label="Previous problem" data-tooltip={prev?.title}><i className="ri-arrow-left-s-line" aria-hidden="true" /></button>
-          <button type="button" className="steps-all" onClick={() => navigate('/problems')}>All problems</button>
           <button type="button" className="tool" disabled={!next} onClick={openNext} aria-label="Next problem" data-tooltip={next?.title}><i className="ri-arrow-right-s-line" aria-hidden="true" /></button>
         </nav>
         <Stopwatch />
       </Navbar>
-      {narrow && <div className="pane-tabs switch" role="tablist" aria-label="Workspace">{tabs.map(([name, text]) => <button key={name} type="button" role="tab" aria-selected={view === name} onClick={() => setView(name)}>{text}</button>)}</div>}
-      <main className="ws-main">
-        <section className="pane side" hidden={narrow && view === 'code'} style={narrow ? undefined : { flexBasis: closedLeft ? 44 : closedRight ? 'calc(100% - 54px)' : `${left}%` }} aria-label="Problem">
-          {closedLeft ? <button type="button" className="strip tall" onClick={() => setLeft(LEFT)}><i className="ri-file-list-3-line" aria-hidden="true" /> Problem</button> : (
-            <>
-              <header className="ws-title">
-                <h1><span>{problem.problemNumber}</span> {problem.title}</h1>
-                <span className={`diff ${problem.difficulty?.toLowerCase()}`}>{problem.difficulty}</span>
-                <button type="button" className="tick" aria-pressed={solved} onClick={toggleSolved}><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="m6 12.5 4 4 8-9" /></svg> Solved</button>
-                <button type="button" className="star" aria-pressed={starred} aria-label="Starred" onClick={toggleStar}><i className={starred ? 'ri-star-fill' : 'ri-star-line'} aria-hidden="true" /></button>
-              </header>
-              {!narrow && <div className="pane-tabs" role="tablist" aria-label="Problem">{tabs.map(([name, text]) => <button key={name} type="button" role="tab" aria-selected={side === name} onClick={() => setSide(name)}>{text}</button>)}</div>}
-              <div className="side-scroll" hidden={shown === 'tutor'}><Statement problem={problem} judge={judge} missing={missing} /></div>
-              <div className="side-tutor" hidden={shown !== 'tutor'}><AiTutor key={id} problem={problem} cmInstanceRef={editor} /></div>
-            </>
-          )}
-        </section>
-        {!narrow && <Splitter value={left} reset={LEFT} onChange={setLeft} label="Problem and code size" />}
-        <div className="ws-right" hidden={narrow && view !== 'code'}>
-          {closedRight && <button type="button" className="strip tall" onClick={() => setLeft(LEFT)}><i className="ri-code-s-slash-line" aria-hidden="true" /> Code</button>}
-          <div className="ws-code" hidden={closedRight}><CodeEditor key={id} problem={problem} cmInstanceRef={editor} judge={judge} onAccepted={onAccepted} next={next} onNext={openNext} /></div>
+      <div className="ws-body">
+        <div className="views" role="tablist" aria-label="Workspace" aria-orientation={narrow ? 'horizontal' : 'vertical'}>
+          {views.map(([name, text, icon]) => <button key={name} type="button" role="tab" aria-selected={!closedLeft && shown === name} aria-label={text} data-tooltip={narrow ? undefined : text} onClick={() => (narrow ? setView(name) : pickSide(name))}><i className={icon} aria-hidden="true" /><span>{text}</span></button>)}
         </div>
-      </main>
+        <main className="ws-main">
+          <section className="pane side" hidden={closedLeft || (narrow && view === 'code')} style={narrow ? undefined : { flexBasis: closedRight ? 'calc(100% - 43px)' : `${left}%` }} aria-label={VIEWS.find(([n]) => n === shown)?.[1] ?? 'Problem'}>
+            <div className="side-scroll" hidden={shown !== 'problem'}>
+              <header className="ws-title">
+                <h1>{problem.problemNumber}. {problem.title}</h1>
+                <span className={`diff ${problem.difficulty?.toLowerCase()}`}>{problem.difficulty}</span>
+                <button type="button" className="tick" aria-pressed={solved} onClick={toggleSolved}><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="m6.5 12.5 3.8 3.8 7.4-8.4" /></svg> {solved ? 'Solved' : 'Mark as solved'}</button>
+                <button type="button" className="star" aria-pressed={starred} onClick={toggleStar}><i className={starred ? 'ri-star-fill' : 'ri-star-line'} aria-hidden="true" /> {starred ? 'Starred' : 'Star'}</button>
+              </header>
+              <Statement problem={problem} judge={judge} missing={missing} />
+            </div>
+            <div className="side-tutor" hidden={shown !== 'tutor'}><AiTutor key={id} problem={problem} cmInstanceRef={editor} /></div>
+            {shown === 'list' && <Explorer all={all} id={id} onOpen={open} />}
+          </section>
+          {!narrow && <Splitter value={left} reset={LEFT} onChange={setLeft} label="Problem and code size" />}
+          <div className="ws-right" hidden={narrow && view !== 'code'}>
+            {closedRight && <button type="button" className="strip tall" onClick={() => setLeft(LEFT)}><i className="ri-code-s-slash-line" aria-hidden="true" /> Code</button>}
+            <div className="ws-code" hidden={closedRight}><CodeEditor key={id} problem={problem} cmInstanceRef={editor} judge={judge} onAccepted={onAccepted} next={next} onNext={openNext} statusSlot={statusSlot} /></div>
+          </div>
+        </main>
+      </div>
+      <footer className="status" ref={setStatusSlot} />
     </div>
   );
 }

@@ -9,7 +9,7 @@ export default memo(function ActivityHeatmap({ data }) {
     .filter((m, i, all) => !all[i + 1] || all[i + 1].at - m.at > 1);
   const total = days.reduce((n, d) => n + d.count, 0);
   return (
-    <section className="activity">
+    <section className="card activity">
       <h2>Last 16 weeks <b>{total} solved</b></h2>
       <div className="heat" role="img" aria-label={`${total} problems solved in the last 16 weeks`}>
         {months.map((m) => <span key={m.at} style={{ gridColumn: m.at + 1 }}>{m.name}</span>)}

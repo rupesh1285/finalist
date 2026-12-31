@@ -15,7 +15,7 @@ export default memo(function StreakWidget({ data }) {
     return { name, on: active.has(getLocalDateStr(d)), today: d.toDateString() === today.toDateString() };
   });
   return (
-    <section className="streak">
+    <section className="card streak">
       <div className={`streak-now ${streak ? 'lit' : ''}`}><i className="ri-fire-fill" aria-hidden="true" /><b>{streak}</b><span>day streak</span></div>
       <ol>{week.map((d, i) => <li key={i} className={`${d.on ? 'on' : ''} ${d.today ? 'today' : ''}`}><i>{d.on && <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9" /></svg>}</i>{d.name}</li>)}</ol>
       <dl><div><dt>Best streak</dt><dd>{data.streak?.max || 0} {data.streak?.max === 1 ? 'day' : 'days'}</dd></div><div><dt>Time spent</dt><dd>{Math.floor(minutes / 60)} h {minutes % 60} min</dd></div></dl>

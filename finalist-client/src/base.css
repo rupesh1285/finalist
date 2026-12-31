@@ -1,58 +1,79 @@
-@font-face { font-family: "Mona Sans"; src: url("./generated/mona.woff2") format("woff2"); font-weight: 400 850; font-stretch: 100% 112%; font-display: swap; }
-@font-face { font-family: "JetBrains Mono"; src: url("./generated/mono.woff2") format("woff2"); font-weight: 500 700; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url("./generated/sans.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("./generated/mono.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 /* stand-ins as wide as the real font, so nothing moves when it arrives */
-@font-face { font-family: "Mona Stand-in"; src: local("Arial"), local("Roboto"); font-weight: 200 600; size-adjust: 104.7%; }
-@font-face { font-family: "Mona Stand-in"; src: local("Arial Bold"), local("Roboto Bold"); font-weight: 650 780; size-adjust: 101.7%; }
-@font-face { font-family: "Mona Stand-in"; src: local("Arial Bold"), local("Roboto Bold"); font-weight: 790 900; size-adjust: 107.8%; }
+@font-face { font-family: "Plex Stand-in"; src: local("Arial"), local("Roboto"); font-weight: 200 550; size-adjust: 100%; }
+@font-face { font-family: "Plex Stand-in"; src: local("Arial Bold"), local("Roboto Bold"); font-weight: 560 900; size-adjust: 97%; }
+
+/* Neutral surfaces. Colour is kept for meaning: blue leads on, green is the judge, gold is what you have won. */
 :root {
   color-scheme: dark;
-  --ink: #0a0c11; --panel: #10141d; --raised: #171d29; --line: #1e2635; --line-2: #2c374b;
-  --text: #e8eef8; --soft: #98a6bd; --faint: #75839c;
-  --accent: #6ea0ea; --accent-hi: #8db6f5; --on-accent: #06101f;
-  --basic: #9fb0cc; --easy: #37c6a4; --medium: #f1b53d; --hard: #f4687c; --ok: #3ecf8e;
-  --sans: "Mona Sans", "Mona Stand-in", "Segoe UI", system-ui, sans-serif; --mono: "JetBrains Mono", Consolas, monospace;
-  --out: cubic-bezier(0.16, 1, 0.3, 1); --over: cubic-bezier(0.3, 1.45, 0.5, 1);
+  --bg: #14161a; --panel: #1b1e23; --raised: #24282f; --hover: #2b3038; --sunk: #101215;
+  --line: #2c313a; --line-2: #3d4450; --text: #eceef2; --soft: #a9b1be; --faint: #848d9c;
+  --accent: #7aaeff; --fill: #2b67e0; --fill-hi: #3a77f0; --on-fill: #fff; --tint: #1c2a45;
+  --gold: #f3bf4b; --mark: #f3bf4b; --on-mark: #14161a; --ok: #3ecb84; --ok-fill: #187f49; --ok-hi: #1d9154; --ok-tint: #15301f; --bad: #ff7b85; --bad-tint: #3a1d22;
+  --basic: #a9b4c6; --easy: #38c5ab; --medium: #f1b346; --hard: #ff7580;
+  --w-word: #c3a1ff; --w-text: #a3d784; --w-num: #ffab70; --w-call: #74b8ff; --w-note: #8791a1; --w-type: #5bd6c5;
+  --shade: 0 1px 2px rgb(0 0 0 / 0.3); --float: 0 16px 48px rgb(0 0 0 / 0.5);
+  --sans: "IBM Plex Sans", "Plex Stand-in", "Segoe UI", system-ui, sans-serif; --mono: "JetBrains Mono", Consolas, monospace;
+  --out: cubic-bezier(0.16, 1, 0.3, 1); --r: 6px; --R: 10px;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f2f4f7; --panel: #fff; --raised: #edf0f4; --hover: #e4e8ee; --sunk: #f7f8fa;
+  --line: #dce1e8; --line-2: #bcc5d1; --text: #14181f; --soft: #4d5767; --faint: #626d7e;
+  --accent: #1b57ce; --fill: #1f5fdc; --fill-hi: #174fbd; --on-fill: #fff; --tint: #e4edfd;
+  --gold: #925c00; --mark: #eba723; --ok: #0c7a43; --ok-fill: #12804a; --ok-hi: #0d6b3d; --ok-tint: #dff3e7; --bad: #c4263a; --bad-tint: #fce6e8;
+  --basic: #56627a; --easy: #0a7a67; --medium: #945a00; --hard: #c92c40;
+  --w-word: #7a3fc7; --w-text: #30711a; --w-num: #ab4a05; --w-call: #1456c4; --w-note: #66707f; --w-type: #0b7568;
+  --shade: 0 1px 2px rgb(20 28 44 / 0.07); --float: 0 16px 40px rgb(20 28 44 / 0.17);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
-html { background: var(--ink); -webkit-text-size-adjust: 100%; }
-body { font: 450 1rem/1.55 var(--sans); color: var(--text); -webkit-font-smoothing: antialiased; }
-button, input, textarea { font: inherit; color: inherit; }
-button { background: none; border: 0; cursor: pointer; text-align: inherit; }
-button:disabled { cursor: default; }
-a { color: inherit; }
-ul, ol { list-style: none; }
-:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 3px; }
-::selection { background: var(--accent); color: var(--on-accent); }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+body { font: 400 0.9375rem/1.55 var(--sans); color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; text-align: inherit; } button:disabled { cursor: default; }
+a { color: inherit; } ul, ol { list-style: none; } h1, h2, h3 { font-weight: 600; line-height: 1.2; letter-spacing: -0.012em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+::selection { background: color-mix(in oklab, var(--fill) 55%, transparent); }
+input::placeholder, textarea::placeholder { color: var(--faint); opacity: 1; }
+kbd { display: inline-block; min-width: 1.6em; padding: 0 0.4em; border: 1px solid var(--line-2); border-radius: 4px; background: var(--panel); font: 500 0.75rem/1.55 var(--mono); color: var(--soft); text-align: center; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.quiet { color: var(--soft); }
 
 /* logo: the bracket draws itself, then the finalist lights up */
-.logo { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--text); text-decoration: none; }
-.logo svg { width: 2.1rem; height: 2.1rem; fill: none; stroke: currentColor; stroke-width: 4.6; stroke-linecap: round; overflow: visible; }
+.logo { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text); text-decoration: none; }
+.logo svg { width: 1.65rem; height: 1.65rem; fill: none; stroke: currentColor; stroke-width: 4.6; stroke-linecap: round; overflow: visible; }
 .logo path { stroke-dasharray: 1; animation: logo-draw 0.9s var(--out) backwards; }
 .logo .logo-arm { animation-delay: 0.25s; animation-duration: 0.5s; }
-.logo circle { stroke: none; transform-box: fill-box; transform-origin: center; animation: logo-pop 0.5s 0.45s var(--over) backwards; }
-.logo-node { fill: currentColor; } .logo-lit { fill: var(--accent); }
+.logo circle { stroke: none; transform-box: fill-box; transform-origin: center; animation: logo-pop 0.4s 0.45s var(--out) backwards; }
+.logo-node { fill: currentColor; } .logo-lit { fill: var(--mark); }
 .logo .logo-lit { animation-delay: 0.6s; }
-.logo-word { font-weight: 800; font-stretch: 112%; font-size: 1.22rem; letter-spacing: -0.02em; }
+.logo-word { font-weight: 700; font-size: 1.08rem; letter-spacing: -0.02em; }
 a:hover > .logo path, .logo.busy path { animation: logo-draw 0.9s var(--out); }
-a:hover > .logo .logo-lit { animation: logo-pop 0.5s 0.5s var(--over) backwards; }
 .logo.busy path, .logo.busy circle { animation-iteration-count: infinite; animation-duration: 1.5s; animation-direction: alternate; }
 @keyframes logo-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes logo-pop { from { transform: scale(0); } }
 
-/* buttons: the label's key cap goes down when pressed */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-height: 46px; padding: 0 1.25rem; border-radius: 10px; font-weight: 700; text-decoration: none; white-space: nowrap;
-  background: var(--raised); box-shadow: 0 4px 0 #0d121b; transition: transform 0.12s, box-shadow 0.12s, background 0.2s; }
-.btn:hover:not(:disabled) { background: #202a3b; }
-.btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 #0d121b; }
-.btn.main { background: var(--accent); color: var(--on-accent); box-shadow: 0 4px 0 #3867ae; }
-.btn.main:hover:not(:disabled) { background: var(--accent-hi); }
-.btn.main:active:not(:disabled) { box-shadow: 0 0 0 #3867ae; }
-.btn:disabled { opacity: 0.55; }
-.btn .go { transition: transform 0.25s var(--out); } .btn:hover .go { transform: translateX(4px); }
+/* controls */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 36px; padding: 0 0.95rem; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--panel); font-weight: 600; font-size: 0.9rem; text-decoration: none; white-space: nowrap; transition: background 0.15s, border-color 0.15s, transform 0.1s; }
+.btn:hover:not(:disabled) { background: var(--hover); } .btn:active:not(:disabled) { transform: translateY(1px); } .btn:disabled { opacity: 0.55; }
+.btn.main { background: var(--fill); border-color: var(--fill); color: var(--on-fill); } .btn.main:hover:not(:disabled) { background: var(--fill-hi); border-color: var(--fill-hi); }
+.btn.judge { background: var(--ok-fill); border-color: var(--ok-fill); color: #fff; } .btn.judge:hover:not(:disabled) { background: var(--ok-hi); border-color: var(--ok-hi); }
+.btn.big { min-height: 44px; padding: 0 1.25rem; font-size: 0.98rem; }
+.go { transition: transform 0.2s var(--out); } :is(a, button):hover > .go { transform: translateX(3px); }
+.tool { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: var(--r); font-size: 1.1rem; color: var(--soft); transition: background 0.15s, color 0.15s; } .tool:hover:not(:disabled), .tool[aria-expanded="true"] { background: var(--hover); color: var(--text); } .tool:disabled { opacity: 0.35; }
 .lang-logo { display: block; flex: none; }
-.diff { font-weight: 700; font-size: 0.92rem; } .diff.basic { color: var(--basic); } .diff.easy { color: var(--easy); } .diff.medium { color: var(--medium); } .diff.hard { color: var(--hard); }
+.diff { font-weight: 500; font-size: 0.875rem; } .diff.basic { color: var(--basic); } .diff.easy { color: var(--easy); } .diff.medium { color: var(--medium); } .diff.hard { color: var(--hard); }
 .d0 { --d: var(--basic); } .d1 { --d: var(--easy); } .d2 { --d: var(--medium); } .d3 { --d: var(--hard); }
-.wait { min-height: 70vh; display: grid; place-content: center; justify-items: center; gap: 1.2rem; color: var(--soft); } .wait .logo svg { width: 5rem; height: 5rem; }
+.wait { min-height: 70vh; display: grid; place-content: center; justify-items: center; gap: 1rem; color: var(--soft); text-align: center; } .wait .logo svg { width: 3.4rem; height: 3.4rem; } .wait h1 { font-size: 1.4rem; color: var(--text); }
 
+/* an editor window: file tabs on top, panes inside */
+.win { border: 1px solid var(--line); border-radius: var(--R); background: var(--panel); overflow: hidden; }
+.win-tabs { display: flex; align-items: stretch; min-height: 38px; background: var(--sunk); border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.win-tabs > :is(button, span.file) { position: relative; flex: none; display: flex; align-items: center; gap: 0.5rem; padding: 0 0.95rem; border-right: 1px solid var(--line); font: 500 0.8125rem var(--mono); color: var(--soft); transition: color 0.15s, background 0.15s; } .win-tabs > button:hover { color: var(--text); }
+.win-tabs > :is([aria-pressed="true"], [aria-selected="true"], span.file) { background: var(--panel); color: var(--text); box-shadow: 0 1px 0 var(--panel); } .win-tabs > :is([aria-pressed="true"], [aria-selected="true"])::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: var(--accent); animation: tab-in 0.3s var(--out); } @keyframes tab-in { from { scale: 0 1; } }
+
+@media (pointer: coarse) { .btn, .tool { min-height: 44px; } .tool { width: 44px; height: 44px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; animation-delay: 0s !important; scroll-behavior: auto !important; } }
+/* the theme change is one cross-fade, not a hundred small ones */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.22s; }

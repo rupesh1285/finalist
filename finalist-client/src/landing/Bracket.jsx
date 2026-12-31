@@ -20,12 +20,12 @@ export default function Bracket() {
       <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
         {TOPICS.slice(0, n).map((t, i) => <text key={t} x={left - 16} y={y(0, i)} dy="0.35em">{t}</text>)}
         {lines.map((l) => <path key={`${l.r}-${l.i}`} d={l.d} pathLength="1" className={l.i === (5 >> l.r) ? 'win' : ''} style={{ strokeDashoffset: 1 - drawn(l.r) }} />)}
-        <circle cx={x(rounds)} cy={H / 2} r={drawn(rounds - 1) >= 1 ? 26 : 0} />
+        <circle cx={x(rounds)} cy={H / 2} r={drawn(rounds - 1) >= 1 ? 20 : 0} />
       </svg>
       <div className="bracket-say">
-        <h2>Become the finalist.</h2>
+        <h2>Every topic in. One finalist out.</h2>
         <p>Pick one topic. Solve one problem today.</p>
-        <Link to="/signup" className="btn main big">Create your account <i className="ri-arrow-right-line go" aria-hidden="true" /></Link>
+        <Link to="/signup" className="btn main big">Create a free account</Link>
       </div>
     </section>
   );

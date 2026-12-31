@@ -1,17 +1,13 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
-import CodeMirror from 'codemirror';
-import 'codemirror/addon/edit/closebrackets';
-import 'codemirror/addon/edit/matchbrackets';
-import 'codemirror/addon/selection/active-line';
-import 'codemirror/mode/javascript/javascript';
-import 'codemirror/mode/python/python';
-import 'codemirror/mode/clike/clike';
-import 'codemirror/lib/codemirror.css';
+import { createEditor, newDoc } from '../editor/cm';
+import usePrefs from '../editor/prefs';
 import Dropdown from './Dropdown';
+import EditorSettings from './EditorSettings';
 import LangLogo from './LangLogo';
 import Splitter from './Splitter';
+import StatusBar from './StatusBar';
 import VerdictPanel, { TestCells } from './VerdictPanel';
-import { LANGUAGES, starter } from './languages';
+import { LANGUAGES, fileOf, starter } from './languages';
 
 const API = import.meta.env.VITE_API_URL;
 const headers = () => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('token')}` });
@@ -25,7 +21,7 @@ function readSaved(text) {
   return { javascript: text };
 }
 
-export default memo(function CodeEditor({ problem, cmInstanceRef, judge, onAccepted, next, onNext }) {
+export default memo(function CodeEditor({ problem, cmInstanceRef, judge, onAccepted, next, onNext, statusSlot }) {
   const { _id: id, title } = problem, localKey = `finalist_code_${id}`;
   const [language, setLanguage] = useState(() => {
     const saved = localStorage.getItem('finalist_global_lang') || localStorage.getItem(`finalist_lang_${id}`);
@@ -39,25 +35,25 @@ export default memo(function CodeEditor({ problem, cmInstanceRef, judge, onAccep
   const [height, setHeight] = useState(() => parseFloat(sessionStorage.getItem(LAYOUT) ?? HALF));
   useEffect(() => sessionStorage.setItem(LAYOUT, height), [height]);
 
+  const [prefs, setPrefs] = usePrefs(), liked = useRef(prefs), [saved, setSaved] = useState('saved'), [cm, setCm] = useState(null);
+
   // ── editor: one instance, one document per language ──
   const area = useRef(null), docs = useRef({}), code = useRef({}), reset = useRef(null);
-  const docFor = useCallback((lang) => (docs.current[lang] ??= CodeMirror.Doc(code.current[lang] || starter(lang, title), lang)), [title]);
+  const docFor = useCallback((lang) => (docs.current[lang] ??= newDoc(code.current[lang] || starter(lang, title), lang)), [title]);
 
   useEffect(() => {
     const local = localStorage.getItem(localKey);
     code.current = readSaved(local); docs.current = {};
-    const cm = CodeMirror.fromTextArea(area.current, {
-      theme: 'finalist', lineNumbers: true, autoCloseBrackets: true, matchBrackets: true, styleActiveLine: true, indentUnit: 4, lineWrapping: true, screenReaderLabel: 'Code',
-    });
-    cmInstanceRef.current = cm;
+    const cm = createEditor(area.current, { suggestions: () => liked.current.suggest });
+    cmInstanceRef.current = cm; setCm(cm);
     let saving, touched = false, gone = false;
     cm.on('change', () => {
       touched = true;
       code.current[cm.getOption('mode')] = cm.getValue();
       const all = JSON.stringify(code.current);
       localStorage.setItem(localKey, all);
-      clearTimeout(saving);
-      saving = setTimeout(() => fetch(`${API}/api/workspace/code/${id}`, { method: 'POST', headers: headers(), body: JSON.stringify({ code: all }) }).catch(() => {}), 1500);
+      clearTimeout(saving); setSaved('saving');
+      saving = setTimeout(() => fetch(`${API}/api/workspace/code/${id}`, { method: 'POST', headers: headers(), body: JSON.stringify({ code: all }) }).then((res) => { if (!gone) setSaved(res.ok ? 'saved' : 'local'); }).catch(() => { if (!gone) setSaved('local'); }), 1500);
     });
     // Nothing on this device (new browser, or signed out since): take the copy the server has
     if (!local) {
@@ -70,9 +66,15 @@ export default memo(function CodeEditor({ problem, cmInstanceRef, judge, onAccep
     }
     const size = new ResizeObserver(() => cm.refresh()); // the editor cannot measure itself while hidden
     size.observe(cm.getWrapperElement());
-    return () => { gone = true; size.disconnect(); cm.toTextArea(); cmInstanceRef.current = null; };
+    return () => { gone = true; size.disconnect(); cm.getWrapperElement().remove(); cmInstanceRef.current = null; };
   }, [id, localKey, docFor, cmInstanceRef]);
   useEffect(() => { cmInstanceRef.current.swapDoc(docFor(language)); }, [language, docFor, cmInstanceRef]);
+  useEffect(() => {
+    const cm = cmInstanceRef.current;
+    liked.current = prefs;
+    cm.setOption('indentUnit', prefs.tab); cm.setOption('tabSize', prefs.tab); cm.setOption('lineWrapping', prefs.wrap);
+    cm.getWrapperElement().style.fontSize = `${prefs.size}px`; cm.refresh();
+  }, [prefs, id, cmInstanceRef]);
 
   const pickLanguage = (lang) => {
     setLanguage(lang);
@@ -112,24 +114,26 @@ export default memo(function CodeEditor({ problem, cmInstanceRef, judge, onAccep
   return (
     <section className="ide" aria-label="Code">
       <div className="ide-bar">
-        <Dropdown label="Language" value={language} onChange={pickLanguage} options={LANGUAGES} icon={(lang) => <LangLogo lang={lang} size={20} />} />
+        <span className="file"><LangLogo lang={language} size={16} />{fileOf(language, title)}</span>
+        <Dropdown label="Language" value={language} onChange={pickLanguage} options={LANGUAGES} icon={(lang) => <LangLogo lang={lang} size={16} />} />
         <button type="button" className="tool" aria-label="Reset code" data-tooltip="Reset code" onClick={() => reset.current.showModal()}><i className="ri-refresh-line" aria-hidden="true" /></button>
+        <EditorSettings prefs={prefs} onChange={setPrefs} />
         <button type="button" className={`btn run ${judge?.supported ? '' : 'main'}`} onClick={() => send('run')} disabled={!!busy} data-tooltip="Ctrl + Enter">
           <i className={busy === 'run' ? 'ri-loader-4-line ri-spin' : 'ri-play-fill'} aria-hidden="true" /> Run
         </button>
-        {judge?.supported && <button type="button" className="btn main" onClick={() => send('submit')} disabled={!!busy} data-tooltip="Ctrl + Shift + Enter">{busy === 'submit' && <i className="ri-loader-4-line ri-spin" aria-hidden="true" />} Submit</button>}
+        {judge?.supported && <button type="button" className="btn judge" onClick={() => send('submit')} disabled={!!busy} data-tooltip="Ctrl + Shift + Enter"><i className={busy === 'submit' ? 'ri-loader-4-line ri-spin' : 'ri-upload-2-line'} aria-hidden="true" /> Submit</button>}
       </div>
       <div className="ide-body">
-        <div className="pane" style={{ flex: height === 0 ? '0 0 44px' : height === 100 ? '1 1 0' : `${height} 1 0` }}>
+        <div className="pane" style={{ flex: height === 0 ? '0 0 36px' : height === 100 ? '1 1 0' : `${height} 1 0` }}>
           {height === 0 && <button type="button" className="strip" onClick={() => setHeight(HALF)}><i className="ri-code-s-slash-line" aria-hidden="true" /> Code</button>}
-          <div className="ide-code" hidden={height === 0}><textarea ref={area} /></div>
+          <div className="ide-code" hidden={height === 0} ref={area} />
         </div>
         <Splitter rows value={height} reset={HALF} onChange={setHeight} label="Code and console size" />
-        <div className="pane console" style={{ flex: height === 100 ? '0 0 44px' : height === 0 ? '1 1 0' : `${100 - height} 1 0` }}>
+        <div className="pane console" style={{ flex: height === 100 ? '0 0 36px' : height === 0 ? '1 1 0' : `${100 - height} 1 0` }}>
           {height === 100 ? <button type="button" className="strip" onClick={() => setHeight(HALF)}><i className="ri-terminal-line" aria-hidden="true" /> Console</button> : (
             <>
               <div className="pane-tabs" role="tablist" aria-label="Console">
-                {[['output', 'Output'], ['input', 'Input']].map(([name, text]) => <button key={name} type="button" role="tab" aria-selected={tab === name} onClick={() => setTab(name)}>{text}</button>)}
+                {[['input', 'Test input'], ['output', 'Output']].map(([name, text]) => <button key={name} type="button" role="tab" aria-selected={tab === name} onClick={() => setTab(name)}>{text}</button>)}
                 {time != null && <span>{time} ms</span>}
               </div>
               {tab === 'input' ? (
@@ -137,7 +141,7 @@ export default memo(function CodeEditor({ problem, cmInstanceRef, judge, onAccep
               ) : (
                 <div className="console-out" aria-busy={!!busy}>
                   {busy && <div className="working" role="status"><p>{busy === 'run' ? 'Running your code' : `Judging against ${judge.totalTests} tests`}</p><TestCells busy total={busy === 'run' ? 5 : judge.totalTests} /></div>}
-                  {!busy && !result && <p className="quiet">{judge?.supported ? 'Run tries your code on the Input tab. Submit checks it against every test.' : 'Run your code to see its output here.'}<span className="keys"><kbd>Ctrl</kbd><kbd>Enter</kbd> to run</span></p>}
+                  {!busy && !result && <p className="quiet">{judge?.supported ? 'Run tries your code on the test input. Submit checks it against every test.' : 'Run your code to see its output here.'}<span className="keys"><kbd>Ctrl</kbd><kbd>Enter</kbd> to run</span></p>}
                   {verdict && <VerdictPanel result={verdict} next={next} onNext={onNext} />}
                   {output && <pre className="out">{output}</pre>}
                   {error && <pre className="out bad" role="alert">{error}</pre>}
@@ -155,6 +159,7 @@ export default memo(function CodeEditor({ problem, cmInstanceRef, judge, onAccep
           <div><button className="btn">Keep my code</button><button className="btn danger" onClick={() => cmInstanceRef.current.setValue(starter(language, title))}>Reset it</button></div>
         </form>
       </dialog>
+      <StatusBar slot={statusSlot} cm={cm} language={language} saved={saved} prefs={prefs} judge={judge} />
     </section>
   );
 });

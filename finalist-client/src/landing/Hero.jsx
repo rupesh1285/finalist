@@ -1,36 +1,22 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import Code from '../algo/Code';
-import Floor from '../algo/Floor.jsx';
-import { PATH_CODE } from '../algo/path';
-import useMediaQuery from '../utils/useMediaQuery';
 import count from '../data/count';
-
-const LINES = ['Practise', 'coding interviews', 'line by line.'];
+import Playground from './Playground';
 
 export default function Hero() {
-  const [run, setRun] = useState({ line: 1, visited: 0, waiting: 0, path: 0 });
-  const wide = useMediaQuery('(min-width: 1001px)');
+  const show = () => { const el = document.querySelector('.play-code'); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus({ preventScroll: true }); el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); };
   return (
     <section className="hero">
-      <div className="hero-floor"><Floor key={wide} side={wide ? 0.36 : 0} onTell={setRun} /></div>
       <div className="hero-say">
-        <h1>{LINES.map((l, i) => <span key={l} className="h-line" style={{ '--n': i }}><span className="h-no" aria-hidden="true">{i + 1}</span><span className="h-text">{l}</span> </span>)}</h1>
-        <p>{count} problems, an editor that runs five languages, and an AI tutor that reads your code before it answers.</p>
-        <div className="hero-go">
-          <Link to="/signup" className="btn main big">Start solving <i className="ri-arrow-right-line go" aria-hidden="true" /></Link>
-          <span>Free. No card needed.</span>
+        <h1>Coding interview practice that runs your code.</h1>
+        <div>
+          <p>{count} problems, five languages, and an AI tutor that reads your code before it answers. The editor below is live, and one of its tests is failing.</p>
+          <div className="hero-go">
+            <Link to="/signup" className="btn main big">Create a free account</Link>
+            <button type="button" className="btn big" onClick={show}><i className="ri-bug-line" aria-hidden="true" /> Fix the bug first</button>
+          </div>
         </div>
       </div>
-      <div className="hero-run" aria-hidden="true">
-        <Code code={PATH_CODE} at={run.line} />
-        <dl>
-          <div><dt>visited</dt><dd>{run.visited}</dd></div>
-          <div><dt>in queue</dt><dd>{run.waiting}</dd></div>
-          <div className={run.path ? 'found' : ''}><dt>shortest path</dt><dd>{run.path || '…'}</dd></div>
-        </dl>
-      </div>
-      <p className="hero-hint">Click a tile to move the goal</p>
+      <Playground />
     </section>
   );
 }

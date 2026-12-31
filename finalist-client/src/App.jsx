@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import './generated/icons.css';
 import './base.css';
@@ -9,6 +9,8 @@ const Signup = lazy(() => import('./Signup'));
 const Signin = lazy(() => import('./Signin'));
 // Visitors who are not signed in never download the dashboard or the code editor
 const DashboardNew = lazy(() => import('./pages/Dashboard'));
+const Roadmap = lazy(() => import('./pages/Roadmap'));
+const Palette = lazy(() => import('./components/Palette'));
 const ProblemWorkspace = lazy(() => import('./pages/ProblemWorkspace'));
 
 // 🌟 THE UPGRADED BOUNCER (Protects Dashboard & Kicks to Landing)
@@ -51,6 +53,18 @@ const SmartLanding = () => {
   return <Landing />;
 };
 
+/** Ctrl+K opens the search from every signed-in page. */
+const PaletteHost = () => {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const show = () => setOpen(true);
+    const key = (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); show(); } };
+    window.addEventListener('finalist:palette', show); document.addEventListener('keydown', key, true);
+    return () => { window.removeEventListener('finalist:palette', show); document.removeEventListener('keydown', key, true); };
+  }, []);
+  return open && <Suspense fallback={null}><Palette onClose={() => setOpen(false)} /></Suspense>;
+};
+
 export default function App() {
   return (
     <Router>
@@ -68,17 +82,19 @@ export default function App() {
           path="/problems" 
           element={
             <RequireAuth>
-              <DashboardNew />
+              <DashboardNew /><PaletteHost />
             </RequireAuth>
           } 
         /> 
+
+        <Route path="/roadmap" element={<RequireAuth><Roadmap /><PaletteHost /></RequireAuth>} />
 
         {/* 🌟 NEW: Dedicated Problem Workspace Route - uses slug (e.g. /problems/two-sum) */}
         <Route 
           path="/problems/:slug" 
           element={
             <RequireAuth>
-              <ProblemWorkspace />
+              <ProblemWorkspace /><PaletteHost />
             </RequireAuth>
           } 
         />

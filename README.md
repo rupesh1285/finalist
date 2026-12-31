@@ -18,6 +18,10 @@ A coding interview practice platform. Solve data structure and algorithm problem
 - **Run code** in C, C++, Java, Python and JavaScript with your own input.
 - **Submit for a verdict** on 20 problems (173 tests): Accepted, Wrong Answer, Time Limit Exceeded, Runtime Error, Compilation Error. An accepted solution marks the problem solved.
 - **AI tutor** (Gemini) that sees your current code and gives hints before full answers.
+- **Editor**: suggestions, find, comment and fold shortcuts, code font size and tab settings, dark and light mode.
+- **Roadmap** of all 35 topics in the order they build on each other, with your progress on each.
+- **Command palette** (Ctrl+K) to open any problem or topic.
+- **Try it without an account**: the landing page has a small editor that runs your JavaScript in the browser.
 - **Progress tracking**: streaks, a 16-week activity heatmap and solved problems by topic.
 - **Saved work**: code and tutor chat are stored per problem for each user.
 - **Sign in** with email, Google or GitHub.

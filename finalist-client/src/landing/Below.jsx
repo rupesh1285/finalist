@@ -2,9 +2,9 @@ import { useEffect } from 'react';
 import Stage from '../algo/Stage';
 import Logo from '../components/Logo';
 import Bracket from './Bracket';
+import Browse from './Browse';
 import Journey from './Journey';
 import Languages from './Languages';
-import Wall from './Wall';
 
 /** Everything under the first screen. It loads after the headline, so it never delays it. */
 export default function Below() {
@@ -14,16 +14,16 @@ export default function Below() {
   }, []);
   return (
     <>
-      <section className="watch" id="algorithms">
+      <section className="watch" id="debugger">
         <div className="watch-say">
-          <h2>Watch the code do it.</h2>
-          <p>Six algorithms, running for real. The bar marks the line that is executing. Drag the slider to go back a step.</p>
+          <h2>See what each line does to the data.</h2>
+          <p>Six algorithms, stepped line by line. Pause, step back, or drag to any moment.</p>
         </div>
         <Stage />
       </section>
       <Journey />
+      <Browse />
       <Languages />
-      <Wall />
       <Bracket />
       <footer className="land-foot">
         <Logo />

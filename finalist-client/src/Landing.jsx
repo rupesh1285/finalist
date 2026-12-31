@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import Logo from './components/Logo';
+import ThemeToggle from './components/ThemeToggle';
 import Hero from './landing/Hero';
 import './landing.css';
 
@@ -11,16 +12,12 @@ export default function Landing() {
     <div className="land">
       <header className="land-nav">
         <Link to="/" aria-label="Finalist home"><Logo /></Link>
-        <nav aria-label="Main">
-          <a href="#algorithms">Algorithms</a>
-          <a href="#how">How it works</a>
-          <a href="#problems">Problems</a>
-          <Link to="/signin" className="btn">Sign in</Link>
-        </nav>
+        <nav aria-label="Main"><a href="#debugger">Debugger</a><a href="#how">How it works</a><a href="#problems">Problems</a></nav>
+        <div><ThemeToggle /><Link to="/signin" className="btn">Sign in</Link><Link to="/signup" className="btn main">Sign up</Link></div>
       </header>
       <main>
         <Hero />
-        <Suspense fallback={null}><Below /></Suspense>
+        <Suspense fallback={<div className="land-room" />}><Below /></Suspense>
       </main>
     </div>
   );

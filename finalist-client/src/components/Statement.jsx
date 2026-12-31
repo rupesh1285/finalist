@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import DOMPurify from 'dompurify';
+import { kind } from '../utils/topics';
 
 export default memo(function Statement({ problem, judge, missing }) {
   const { description, examples = [], constraints = [], tags = [], timeComplexity, spaceComplexity } = problem;
@@ -33,7 +34,7 @@ export default memo(function Statement({ problem, judge, missing }) {
       {(timeComplexity || spaceComplexity) && (
         <section className="costs"><h2>Aim for</h2><dl><div><dt>Time</dt><dd>{timeComplexity || 'O(n)'}</dd></div><div><dt>Space</dt><dd>{spaceComplexity || 'O(1)'}</dd></div></dl></section>
       )}
-      {tags.length > 0 && <details><summary>Show topics (a hint)</summary><p className="tags">{tags.map((t) => <span key={t}>{t}</span>)}</p></details>}
+      {tags.length > 0 && <details><summary>Show topics (a hint)</summary><p className="tags">{tags.map((t) => <span key={t} className={kind(t)}>{t}</span>)}</p></details>}
     </div>
   );
 });

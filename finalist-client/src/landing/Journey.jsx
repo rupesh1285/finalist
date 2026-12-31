@@ -1,5 +1,7 @@
 import Code from '../algo/Code';
 import { SOLUTIONS } from '../algo/solutions';
+import LangLogo from '../components/LangLogo';
+import Logo from '../components/Logo';
 import useProgress from '../useProgress';
 
 const CODE = SOLUTIONS[0].code, TESTS = 8; // Two Sum has 8 tests on the platform
@@ -26,28 +28,36 @@ export default function Journey() {
           <h2>From a blank editor to Accepted.</h2>
           <ol>{STEPS.map(([name, text], i) => <li key={name} className={i === step ? 'now' : ''}><b>{name}</b><span>{text}</span></li>)}</ol>
         </div>
-        <div className="mock" aria-hidden="true">
-          <div className="mock-left">
-            <b className="mock-title">Two Sum</b><span className="diff easy">Easy</span>
-            <p>Given an array of integers and a target, return the indices of the two numbers that add up to the target.</p>
-            <pre>{'nums = [2,7,11,15]\ntarget = 9\n\n→ [0,1]'}</pre>
-            <div className={`mock-chat ${p > 0.29 ? 'in' : ''} ${p > 0.35 ? 'reply' : ''} ${p > 0.5 ? 'past' : ''}`}>
-              <p className="me">Can I do this without two loops?</p>
-              <p className="tutor">For each x you need target − x. What could tell you in one step if you have already seen it?</p>
-            </div>
-          </div>
-          <div className="mock-right">
-            <Code code={CODE} shown={typed} />
-            <div className="mock-out">
-              <div className="mock-bar"><span className={step === 3 ? 'hit' : ''}>Run</span><span className={`sub ${step === 4 ? 'hit' : ''}`}>Submit</span></div>
-              {step < 4 ? <p className="mock-print">{ran ? <><b>0 1</b></> : 'Output appears here.'}</p> : (
-                <div className="mock-verdict">
-                  <div className="tests">{Array.from({ length: TESTS }, (_, i) => <i key={i} className={i < passed ? 'ok' : ''} />)}</div>
-                  <b className={accepted ? 'yes' : ''}>{accepted ? 'Accepted' : `Test ${Math.min(TESTS, passed + 1)} of ${TESTS}`}</b>
+        <div className="win mock" aria-hidden="true">
+          <div className="mock-bar"><Logo word={false} /><span>Problems</span><i className="ri-arrow-right-s-line" /><b>112. Two Sum</b></div>
+          <div className="mock-main">
+            <div className="mock-views">{['ri-file-text-line', 'ri-robot-2-line', 'ri-list-check'].map((icon, i) => <i key={icon} className={`${icon} ${i === (step === 2 ? 1 : 0) ? 'on' : ''}`} />)}</div>
+            <div className="mock-left">
+              {step === 2 ? (
+                <div className="mock-chat">
+                  <p className="me">Can I do this without two loops?</p>
+                  {p > 0.35 && <p className="tutor">For each x you need target − x. What could tell you in one step if you have already seen it?</p>}
                 </div>
+              ) : (
+                <>
+                  <b className="mock-title">112. Two Sum</b><span className="diff easy">Easy</span>
+                  <p>Given an array of integers and a target, return the indices of the two numbers that add up to the target.</p>
+                  <pre>{'nums = [2,7,11,15]\ntarget = 9\n\n→ [0,1]'}</pre>
+                </>
               )}
             </div>
+            <div className="mock-right">
+              <div className="mock-tabs"><span className="file"><LangLogo lang="python" size={14} />two_sum.py</span><span className={`run ${step === 3 ? 'hit' : ''}`}>Run</span><span className={`sub ${step === 4 ? 'hit' : ''}`}>Submit</span></div>
+              <Code code={CODE} shown={typed} />
+              <div className={`mock-out ${accepted ? 'yes' : ''}`}>
+                <div className="mock-head">Output</div>
+                {step < 4 ? <p className="mock-print">{ran ? <b>0 1</b> : 'Run your code to see its output here.'}</p> : (
+                  <div className="mock-verdict"><b>{accepted ? 'Accepted' : `Test ${Math.min(TESTS, passed + 1)} of ${TESTS}`}</b><div className="tests">{Array.from({ length: TESTS }, (_, i) => <i key={i} className={i < passed ? 'ok' : ''} />)}</div></div>
+                )}
+              </div>
+            </div>
           </div>
+          <div className="mock-status"><span>Saved</span><span>8 judge tests</span><span>Python</span></div>
         </div>
       </div>
     </section>

@@ -16,7 +16,7 @@ const FS = `#version 300 es
 precision mediump float; in vec3 col; in float fade; uniform vec3 ground; out vec4 o; void main(){ o = vec4(mix(ground, col, fade), 1.); }`;
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-const C = { ground: rgb('#0a0c11'), floor: rgb('#151c2a'), wall: rgb('#33435f'), seen: rgb('#23477d'), edge: rgb('#7fb0f8'), path: rgb('#ffffff'), start: rgb('#6ea0ea'), goal: rgb('#f1b53d') };
+const C = { ground: rgb('#101215'), floor: rgb('#1d2129'), wall: rgb('#454d5c'), seen: rgb('#1f427f'), edge: rgb('#7aaeff'), path: rgb('#f3bf4b'), start: rgb('#3ecb84'), goal: rgb('#ff7b85') };
 
 function box() {
   const v = [];

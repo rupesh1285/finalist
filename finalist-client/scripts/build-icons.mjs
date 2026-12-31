@@ -47,10 +47,10 @@ await writeFile(new URL('icons.woff2', out), font);
 await writeFile(new URL('icons.css', out), css);
 
 const latin = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('') + '\u00a0©·×–—‘’“”…−→←↑↓≤≥≠√²³ₙéèüöñç';
-// The weights and widths kept here must cover the ones in the style sheets (see @font-face in base.css)
+// The weights kept here must cover the ones in the style sheets (see @font-face in base.css)
 for (const [file, from, variationAxes] of [
-  ['mona', 'mona-sans/files/mona-sans-latin-wdth-normal', { wght: { min: 400, max: 850 }, wdth: { min: 100, max: 112 } }],
-  ['mono', 'jetbrains-mono/files/jetbrains-mono-latin-wght-normal', { wght: { min: 500, max: 700 } }],
+  ['sans', 'ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal', { wght: { min: 400, max: 700 } }],
+  ['mono', 'jetbrains-mono/files/jetbrains-mono-latin-wght-normal', { wght: { min: 400, max: 700 } }],
 ]) {
   const full = await readFile(new URL(`node_modules/@fontsource-variable/${from}.woff2`, root));
   const cut = await subsetFont(full, latin, { targetFormat: 'woff2', variationAxes });
